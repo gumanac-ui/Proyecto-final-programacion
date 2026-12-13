@@ -96,25 +96,33 @@ void barajar(vector<Carta> & baraja){
 		
 	}
 }
+
+void robarCartas(vector<Carta>& baraja, vector<Carta>& mano, int n){
+	if (n == 0 || baraja.empty()){
+		return;
+	}else{
+		mano.push_back(baraja.back());
+		baraja.pop_back();
+		robarCartas(baraja, mano, n - 1);
+	}
+}
+
+void repartir(vector<Carta>& baraja, vector<vector<Carta> >& manos){
+	for(int m = 0; m < (int)manos.size(); m++){
+		robarCartas(baraja, manos[m], 7); 
+	}
+}
 int main() {
 	srand(time(0));
-    Carta rojo7 = {ROJO, NUMERO, 7};
-    Carta verdereversa = {VERDE, REVERSA, 0};
-    Carta mas4a = {NEGRO, MAS4, 0};
-    vector<Carta> mano;
-    mano.push_back(rojo7);
-    mano.push_back(verdereversa);
-    mano.push_back(mas4a);
-    mostrarMano(mano);
-    cout << "Es numero: " << esNumero(rojo7) << endl;
-	cout << "Es numero: " << esNumero(verdereversa) << endl;  
+ 
 	vector<Carta> baraja = crearBaraja();
     cout << "Total de cartas: " << baraja.size() << endl;
     barajar(baraja);
-    vector<Carta> prueba;
-    for (int i = 0; i < 7; i++) {
-        prueba.push_back(baraja[i]);
-    }
-mostrarMano(prueba);
+    vector<vector<Carta>> manos(3);
+    repartir(baraja, manos);
+    mostrarMano(manos[0]);
+    mostrarMano(manos[1]);
+    mostrarMano(manos[2]);
+    cout<<baraja.size();
 return 0;
 }
