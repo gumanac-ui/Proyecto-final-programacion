@@ -109,7 +109,7 @@ void robarCartas(vector<Carta>& baraja, vector<Carta>& mano, int n){
 
 void repartir(vector<Carta>& baraja, vector<vector<Carta> >& manos){
 	for(int m = 0; m < (int)manos.size(); m++){
-		robarCartas(baraja, manos[m], 7); 
+		robarCartas(baraja, manos[m], 2); 
 	}
 	
 }
@@ -122,30 +122,65 @@ bool esJugadaValida(Carta c, Carta mesa, Color colorActual){
 	return false;
 }
 
+int leerOpcion(int minimo, int maximo){
+	int o;
+	cin >> o;
+	while(cin.fail() || o < minimo || o > maximo){
+		cin.clear();
+		cin.ignore(1000, '\n');
+		cout<<"Jugada invalida Intente ingresar una nueva: ";
+		cin >> o;
+	}
+	return o;
+}
+
+void turno(vector<Carta>& baraja, vector<Carta>& descarte, vector<Carta>& mano, Color& colorActual){
+	cout<<"carta en la mesa: ";
+	mostrarCarta(descarte.back());
+	cout<<"Color actual: "<<nombreColor(colorActual)<<endl;
+	mostrarMano(mano);
+	bool terminado = false;
+	while (!terminado){
+	int opci = leerOpcion(0, (int)mano.size());
+	if(opci == 0){
+	cout<<mano.size()<<endl;
+	robarCartas(baraja, mano, 1);
+	cout<<mano.size()<<endl;
+	if(esJugadaValida(mano.back(), descarte.back(), colorActual)){
+		descarte.push_back(mano.back());
+		mano.pop_back();
+		colorActual = descarte.back().color;
+		terminado = true;
+	}
+	terminado = true;
+	}else{
+		int posi = opci -1;
+		if(esJugadaValida(mano[posi], descarte.back(), colorActual)){
+			descarte.push_back(mano[posi]);
+			mano.erase(mano.begin() + posi);
+			colorActual = descarte.back().color;
+			terminado = true;
+		}else {
+			cout<<"Esa carta no se puede jugar"<<endl;
+			terminado = false;
+		}
+	}
+}
+}
+
 int main() {
 	srand(time(0));
+	int jugador = 0;
+	int direccion = 1;
+	bool hayGanador = false;
 	Color colorActual;
 	vector<Carta> baraja = crearBaraja();
     cout << "Total de cartas: " << baraja.size() << endl;
     barajar(baraja);
     vector<vector<Carta>> manos(3);
     repartir(baraja, manos);
-    mostrarMano(manos[0]);
-    mostrarMano(manos[1]);
-    mostrarMano(manos[2]);
+
     cout<<baraja.size()<<endl;
-    Carta ROJO5 = {ROJO, NUMERO, 5};
-    Carta ROJO8 = {ROJO, NUMERO, 8};
-    Carta VERDE5 = {VERDE, NUMERO, 5};
-    Carta VERDE3 = {VERDE, NUMERO, 3};
-    Carta SALTOVERDE = {VERDE, SALTO, 0};
-    Carta ROJO0 = {ROJO, NUMERO, 0};
-    Carta COMODINZ = {NEGRO, COMODIN, 0};
-    cout<<esJugadaValida(ROJO5, ROJO8, ROJO);
-    cout<<esJugadaValida(VERDE5, ROJO5, ROJO);
-    cout<<esJugadaValida(VERDE3, ROJO5, ROJO);
-    cout<<esJugadaValida(SALTOVERDE, ROJO0, ROJO);
-    cout<<esJugadaValida(COMODINZ, VERDE5, ROJO)<<endl;
     
     vector<Carta> descarte;
     robarCartas(baraja, descarte, 1);
@@ -154,7 +189,19 @@ int main() {
 	}
     colorActual = descarte.back().color;
     mostrarCarta(descarte.back());
-    cout<<baraja.size();
-   
+    cout<<baraja.size()<<endl;
+    
+    
+    while (!hayGanador) {
+    cout << "Turno del jugador " << jugador + 1 << endl;
+    turno(baraja, descarte, manos[jugador], colorActual);
+    if (manos[jugador].empty()) {
+        hayGanador = true;
+    } else {
+        jugador = (jugador + direccion + 3) % 3;
+    }
+}
+	cout << "Gana el jugador " << jugador + 1 << endl;
+
 return 0;
 }
