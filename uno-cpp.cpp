@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <cstdlib>
+#include <ctime>
 using namespace std;
 
 //guarda el tipo y el color de las cartas por numeros
@@ -37,7 +39,7 @@ void mostrarCarta(Carta c) {
     cout << "]" << " ";
 }
 
-//muestra las cartas de un vector
+//muestra las cartas de tu mano en un vector
 void mostrarMano(vector<Carta> mano) {
   for (int i = 0; i < (int)mano.size(); i++) {
     cout << i + 1 << ". ";
@@ -83,7 +85,19 @@ vector<Carta> crearBaraja(){
 	}
 	return baraja;
 }
+
+//se baraja la baraja ._.
+void barajar(vector<Carta> & baraja){
+	for(int i = (int)baraja.size() - 1; i > 0; i--){
+		int j = rand() % (i + 1);
+		Carta cambio = baraja[i];
+		baraja[i] = baraja[j];
+		baraja[j] = cambio;
+		
+	}
+}
 int main() {
+	srand(time(0));
     Carta rojo7 = {ROJO, NUMERO, 7};
     Carta verdereversa = {VERDE, REVERSA, 0};
     Carta mas4a = {NEGRO, MAS4, 0};
@@ -96,5 +110,11 @@ int main() {
 	cout << "Es numero: " << esNumero(verdereversa) << endl;  
 	vector<Carta> baraja = crearBaraja();
     cout << "Total de cartas: " << baraja.size() << endl;
+    barajar(baraja);
+    vector<Carta> prueba;
+    for (int i = 0; i < 7; i++) {
+        prueba.push_back(baraja[i]);
+    }
+mostrarMano(prueba);
 return 0;
 }
