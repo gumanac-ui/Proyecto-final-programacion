@@ -111,10 +111,20 @@ void repartir(vector<Carta>& baraja, vector<vector<Carta> >& manos){
 	for(int m = 0; m < (int)manos.size(); m++){
 		robarCartas(baraja, manos[m], 7); 
 	}
+	
 }
+//evalua si la jugada es valida con un valor booleano
+bool esJugadaValida(Carta c, Carta mesa, Color colorActual){
+	if (c.color == colorActual) return true;
+	if (c.color == NEGRO) return true;
+	if ((esNumero(c)) && (esNumero(mesa))  && (c.numero == mesa.numero) ) return true;
+	if ((!esNumero(c)) && (!esNumero(mesa)) && (c.tipo == mesa.tipo) ) return true;
+	return false;
+}
+
 int main() {
 	srand(time(0));
- 
+	Color colorActual;
 	vector<Carta> baraja = crearBaraja();
     cout << "Total de cartas: " << baraja.size() << endl;
     barajar(baraja);
@@ -123,6 +133,28 @@ int main() {
     mostrarMano(manos[0]);
     mostrarMano(manos[1]);
     mostrarMano(manos[2]);
+    cout<<baraja.size()<<endl;
+    Carta ROJO5 = {ROJO, NUMERO, 5};
+    Carta ROJO8 = {ROJO, NUMERO, 8};
+    Carta VERDE5 = {VERDE, NUMERO, 5};
+    Carta VERDE3 = {VERDE, NUMERO, 3};
+    Carta SALTOVERDE = {VERDE, SALTO, 0};
+    Carta ROJO0 = {ROJO, NUMERO, 0};
+    Carta COMODINZ = {NEGRO, COMODIN, 0};
+    cout<<esJugadaValida(ROJO5, ROJO8, ROJO);
+    cout<<esJugadaValida(VERDE5, ROJO5, ROJO);
+    cout<<esJugadaValida(VERDE3, ROJO5, ROJO);
+    cout<<esJugadaValida(SALTOVERDE, ROJO0, ROJO);
+    cout<<esJugadaValida(COMODINZ, VERDE5, ROJO)<<endl;
+    
+    vector<Carta> descarte;
+    robarCartas(baraja, descarte, 1);
+    while (!(esNumero(descarte.back()))){
+    	robarCartas(baraja, descarte, 1);
+	}
+    colorActual = descarte.back().color;
+    mostrarCarta(descarte.back());
     cout<<baraja.size();
+   
 return 0;
 }
