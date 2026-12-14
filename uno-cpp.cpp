@@ -3,6 +3,7 @@
 #include <vector>
 #include <cstdlib>
 #include <ctime>
+#include <fstream>
 using namespace std;
 
 //guarda el tipo y el color de las cartas por numeros
@@ -97,6 +98,7 @@ void barajar(vector<Carta> & baraja){
 	}
 }
 
+//Roba sierto numero de cartas de la varaja hacia la mano atravez de una funcion recursiva
 void robarCartas(vector<Carta>& baraja, vector<Carta>& mano, int n){
 	if (n == 0 || baraja.empty()){
 		return;
@@ -107,12 +109,14 @@ void robarCartas(vector<Carta>& baraja, vector<Carta>& mano, int n){
 	}
 }
 
+//Reparte de a 7 cartas por jugador a travez de robarCartas
 void repartir(vector<Carta>& baraja, vector<vector<Carta> >& manos){
 	for(int m = 0; m < (int)manos.size(); m++){
-		robarCartas(baraja, manos[m], 2); 
+		robarCartas(baraja, manos[m], 7); 
 	}
 	
 }
+
 //evalua si la jugada es valida con un valor booleano
 bool esJugadaValida(Carta c, Carta mesa, Color colorActual){
 	if (c.color == colorActual) return true;
@@ -122,6 +126,7 @@ bool esJugadaValida(Carta c, Carta mesa, Color colorActual){
 	return false;
 }
 
+//Pide el numero de la accion que se quiere realizar y se evalua si corresponde al formato que se le pide
 int leerOpcion(int minimo, int maximo){
 	int o;
 	cin >> o;
@@ -134,6 +139,8 @@ int leerOpcion(int minimo, int maximo){
 	return o;
 }
 
+//aqui se ejecuta un turno se muestran la carta que esta encima de la mesa, el color actual bajo el que se juega, y se muestra la mano del jugador 
+//ademas que atravez de este se le llama a la funcion leerOpcion para  saber si se tiene y se puede jugar una carta o si se debe robar una carta y jugarla o guardarla
 void turno(vector<Carta>& baraja, vector<Carta>& descarte, vector<Carta>& mano, Color& colorActual){
 	cout<<"carta en la mesa: ";
 	mostrarCarta(descarte.back());
@@ -143,9 +150,7 @@ void turno(vector<Carta>& baraja, vector<Carta>& descarte, vector<Carta>& mano, 
 	while (!terminado){
 	int opci = leerOpcion(0, (int)mano.size());
 	if(opci == 0){
-	cout<<mano.size()<<endl;
-	robarCartas(baraja, mano, 1);
-	cout<<mano.size()<<endl;
+	robarCartas(baraja, mano, 1);	
 	if(esJugadaValida(mano.back(), descarte.back(), colorActual)){
 		descarte.push_back(mano.back());
 		mano.pop_back();
@@ -168,29 +173,89 @@ void turno(vector<Carta>& baraja, vector<Carta>& descarte, vector<Carta>& mano, 
 }
 }
 
-int main() {
-	srand(time(0));
+//funcion auxiliar para guardar un vector de cartas
+void guardarVector(ofstream& archivo, vector<Carta>& v) {
+    archivo << v.size() << endl;
+    for (int i = 0; i < (int)v.size(); i++) {
+        archivo << (int)v[i].color << " " << (int)v[i].tipo << " " << v[i].numero << endl;
+    }
+}
+
+//funcion auxiliar para cargar un vector de cartas
+void cargarVector(ifstream& archivo, vector<Carta>& v) {
+    int n;
+    archivo >> n;
+    v.clear();
+    for (int i = 0; i < n; i++) {
+        int col, tip, num;
+        archivo >> col >> tip >> num;
+        Carta c = {(Color)col, (Tipo)tip, num};
+        v.push_back(c);
+    }
+} 
+
+//GUARDAR PARTIDA
+void guardarPartida(int jugador, int direccion, Color colorActual,
+                    vector<Carta>& baraja, vector<Carta>& descarte,
+                    vector<vector<Carta> >& manos) {
+    ofstream archivo("partidasave.txt");
+    archivo << jugador << " " << direccion << " " << (int)colorActual << endl;
+    guardarVector(archivo, baraja);
+    guardarVector(archivo, descarte);
+    for (int m = 0; m < 3; m++) {
+        guardarVector(archivo, manos[m]);
+    }
+    archivo.close();
+}
+
+//CARGAR PARTIDA
+bool cargarPartida(int& jugador, int& direccion, Color& colorActual,
+                   vector<Carta>& baraja, vector<Carta>& descarte,
+                   vector<vector<Carta> >& manos) {
+    ifstream archivo("partidasave.txt");
+    if (!archivo.is_open()) return false;   
+	
+	int colorNumero;
+    archivo >> jugador  >> direccion >> colorNumero;
+    colorActual = (Color)colorNumero;
+    cargarVector(archivo, baraja);
+    cargarVector(archivo, descarte);
+    for (int m = 0; m < 3; m++) {
+        cargarVector(archivo, manos[m]);
+    }
+
+    archivo.close();
+    return true;                            
+}
+
+//aqui es donde se ejecuta el juego como tal
+void jugarPartida(bool cargar){
 	int jugador = 0;
 	int direccion = 1;
 	bool hayGanador = false;
 	Color colorActual;
-	vector<Carta> baraja = crearBaraja();
-    cout << "Total de cartas: " << baraja.size() << endl;
-    barajar(baraja);
+	vector<Carta> baraja; 
+	vector<Carta> descarte;
     vector<vector<Carta>> manos(3);
-    repartir(baraja, manos);
 
-    cout<<baraja.size()<<endl;
     
-    vector<Carta> descarte;
+    if (cargar) {
+        if (!cargarPartida(jugador, direccion, colorActual, baraja, descarte, manos)) {
+            cout << "No hay partida guardada" << endl;
+            return;
+        }
+    } else {
+    baraja = crearBaraja();
+    barajar(baraja);
+    repartir(baraja, manos);
+    
     robarCartas(baraja, descarte, 1);
     while (!(esNumero(descarte.back()))){
     	robarCartas(baraja, descarte, 1);
 	}
     colorActual = descarte.back().color;
     mostrarCarta(descarte.back());
-    cout<<baraja.size()<<endl;
-    
+	}
     
     while (!hayGanador) {
     cout << "Turno del jugador " << jugador + 1 << endl;
@@ -199,9 +264,33 @@ int main() {
         hayGanador = true;
     } else {
         jugador = (jugador + direccion + 3) % 3;
+        guardarPartida(jugador, direccion, colorActual, baraja, descarte, manos);
     }
 }
 	cout << "Gana el jugador " << jugador + 1 << endl;
+}
+
+
+
+
+
+
+int main() {
+	srand(time(0));
+	
+	int opc = -1;
+	while (opc !=4){
+		cout<<"1. Nueva partida\n2. Cargar partida\n3. Reglas\n4. salir"<<endl;
+		opc = leerOpcion(1, 4);
+		if(opc == 1) jugarPartida(false);
+		else if(opc == 2) jugarPartida(true);
+		else if(opc == 3) {
+			cout<<"Gana el primer jugador que se quede sin cartas (apilar por color o numero)"<<endl;
+			cout<<"Efectos cartas especiales por color: MAS2: el siguiente jugador roba 2 cartas, REVERSA: invierte el sentido del juego, SALTO: el siguiente jugador pierde su turno "<<endl;
+			cout<<"Efectos cartas especiales comodines: COMODIN: eliges el color con el que sigue la partida, MAS4: eliges el color y el siguiente jugador roba 4 cartas"<<endl;
+		}
+		else if(opc == 4) return 0;
+	}
 
 return 0;
 }
