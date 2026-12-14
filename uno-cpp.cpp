@@ -139,6 +139,12 @@ int leerOpcion(int minimo, int maximo){
 	return o;
 }
 
+//funcion para elegir el color despues de jugar un comodin
+Color elegirColor() {
+    cout << "Elige el nuevo color (1. Rojo, 2. Amarillo, 3. Verde, 4. Azul): ";
+    int op = leerOpcion(1, 4);
+    return (Color)(op - 1);
+}
 //aqui se ejecuta un turno se muestran la carta que esta encima de la mesa, el color actual bajo el que se juega, y se muestra la mano del jugador 
 //ademas que atravez de este se le llama a la funcion leerOpcion para  saber si se tiene y se puede jugar una carta o si se debe robar una carta y jugarla o guardarla
 void turno(vector<Carta>& baraja, vector<Carta>& descarte, vector<Carta>& mano, Color& colorActual){
@@ -154,7 +160,11 @@ void turno(vector<Carta>& baraja, vector<Carta>& descarte, vector<Carta>& mano, 
 	if(esJugadaValida(mano.back(), descarte.back(), colorActual)){
 		descarte.push_back(mano.back());
 		mano.pop_back();
-		colorActual = descarte.back().color;
+		if (descarte.back().color == NEGRO) {
+    		colorActual = elegirColor();
+		}else {
+    colorActual = descarte.back().color;
+}
 		terminado = true;
 	}
 	terminado = true;
@@ -163,7 +173,11 @@ void turno(vector<Carta>& baraja, vector<Carta>& descarte, vector<Carta>& mano, 
 		if(esJugadaValida(mano[posi], descarte.back(), colorActual)){
 			descarte.push_back(mano[posi]);
 			mano.erase(mano.begin() + posi);
-			colorActual = descarte.back().color;
+			if (descarte.back().color == NEGRO) {
+    			colorActual = elegirColor();
+			} else {
+    colorActual = descarte.back().color;
+}
 			terminado = true;
 		}else {
 			cout<<"Esa carta no se puede jugar"<<endl;
@@ -286,8 +300,9 @@ int main() {
 		else if(opc == 2) jugarPartida(true);
 		else if(opc == 3) {
 			cout<<"Gana el primer jugador que se quede sin cartas (apilar por color o numero)"<<endl;
-			cout<<"Efectos cartas especiales por color: MAS2: el siguiente jugador roba 2 cartas, REVERSA: invierte el sentido del juego, SALTO: el siguiente jugador pierde su turno "<<endl;
-			cout<<"Efectos cartas especiales comodines: COMODIN: eliges el color con el que sigue la partida, MAS4: eliges el color y el siguiente jugador roba 4 cartas"<<endl;
+			cout<<"Efectos cartas especiales comodines: se pueden jugar siempre y permiten elegir el color."<<endl;
+			cout<<"Escribe 0 para robar una carta." << endl;
+			cout<<"Los efectos de Salto, Reversa, +2 y robar 4 no estan implementados todavia." << endl;
 		}
 		else if(opc == 4) return 0;
 	}

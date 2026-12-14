@@ -1,4 +1,5 @@
 PROYECTO UNO C++
+Gustavo Andres Umaña Correa
 Índice 
 1.¿Qué es el proyecto?
 2.Requisitos para compilar y ejecutar
